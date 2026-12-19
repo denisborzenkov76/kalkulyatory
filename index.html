@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Калькулятор досок: сколько штук в кубе и объём партии</title>
+  <meta name="description" content="Рассчитайте объём досок в кубометрах и количество штук в 1 м³. Учитывается запас на отходы для обрезной и необрезной доски. Бесплатно, без регистрации.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1f3a2e">
+  <meta name="color-scheme" content="light">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="ДоскоМетр">
+  <meta property="og:title" content="Сколько досок в кубе — калькулятор объёма пиломатериалов">
+  <meta property="og:description" content="Переведите размеры доски в кубометры за пару секунд: объём доски, партии и запас на отходы.">
+  <!-- После публикации добавьте абсолютный URL страницы (og:url) и обложку 1200×630 (og:image). -->
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Сколько досок в кубе — калькулятор объёма пиломатериалов">
+  <meta name="twitter:description" content="Переведите размеры доски в кубометры за пару секунд: объём доски, партии и запас на отходы.">
+
+  <!-- Favicon: встроенная SVG-иконка, без внешних файлов -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231f3a2e'/%3E%3Cpath d='M12 20l35-7 6 10-35 7z' fill='%23e9a45b'/%3E%3Cpath d='M12 32l35-7 6 10-35 7z' fill='%23f7f0e4'/%3E%3Cpath d='M12 44l35-7 6 10-35 7z' fill='%23d98a45'/%3E%3C/svg%3E">
+
+  <!-- Schema.org: веб-приложение-калькулятор -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Калькулятор досок ДоскоМетр",
+    "description": "Онлайн-калькулятор: объём досок в кубометрах, количество штук в 1 м³, запас на отходы для обрезной и необрезной доски.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" }
+  }
+  </script>
+
+  <style>
+    /* ============================================================
+       1. Токены, сброс, базовая типографика
+       ============================================================ */
+    :root {
+      --bg: #f3ecdf;
+      --bg-deep: #e9dfcf;
+      --surface: #fffdf8;
+      --ink: #1f2a24;
+      --ink-2: #3b463f;
+      --muted: #5d685f;
+      --line: #d9cebc;
+      --line-strong: #bfb19b;
+
+      --forest: #1f3a2e;
+      --forest-2: #2a4b3b;
+      --forest-deep: #172d24;
+
+      --amber: #e9a45b;
+      --amber-soft: #f6d8b4;
+      --wood: #a9501a;
+      --wood-dark: #8b3f11;
+      --wood-tint: #f7e7d5;
+
+      --danger: #a4261b;
+      --danger-bg: #fbe9e5;
+
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+
+      --shadow-lg: 0 34px 70px -36px rgba(49, 34, 15, .48), 0 12px 26px -18px rgba(49, 34, 15, .22);
+      --shadow-sm: 0 18px 36px -30px rgba(50, 35, 16, .5);
+
+      --font-display: Georgia, "Times New Roman", "Noto Serif", serif;
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: Consolas, "SFMono-Regular", "Liberation Mono", Menlo, monospace;
+
+      --wrap: 1160px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background:
+        radial-gradient(900px 520px at 88% -4%, rgba(233, 164, 91, .26), transparent 64%),
+        radial-gradient(760px 520px at -8% 22%, rgba(39, 71, 58, .10), transparent 62%),
+        var(--bg);
+    }
+
+    body.no-scroll { overflow: hidden; }
+
+    img, svg { max-width: 100%; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    p { margin-top: 0; }
+    [hidden] { display: none !important; }
+
+    ::selection { background: var(--wood); color: #fffaf3; }
+
+    :focus-visible {
+      outline: 3px solid #2c7896;
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      width: min(var(--wrap), calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -80px;
+      left: 16px;
+      z-index: 200;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--forest);
+      color: #fffaf0;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: top .18s ease;
+    }
+    .skip-link:focus { top: 14px; }
+
+    .top-stripe {
+      height: 6px;
+      background: linear-gradient(90deg, var(--wood) 0 26%, var(--amber) 26% 38%, var(--forest) 38% 100%);
+    }
+
+    /* ============================================================
+       2. Шапка
+       ============================================================ */
+    .site-header { padding-top: 14px; }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      min-height: 62px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex: 0 0 auto;
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 14px;
+    }
+
+    .brand__mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 13px;
+      background: var(--forest);
+      color: var(--amber);
+      box-shadow: 0 10px 18px -10px rgba(23, 44, 35, .7);
+    }
+    .brand__mark svg { width: 28px; height: 28px; display: block; }
+
+    .brand__text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand__name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+    .brand__tag {
+      margin-top: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .site-nav a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .18s ease, color .18s ease;
+    }
+    .site-nav a:hover { background: rgba(255, 253, 248, .78); color: var(--wood-dark); }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #fffaf0;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 12px 22px -14px rgba(23, 44, 35, .8);
+      transition: background .18s ease, transform .18s ease;
+    }
+    .header-cta:hover { background: var(--forest-2); transform: translateY(-1px); }
+    .header-cta svg { width: 16px; height: 16px; }
+
+    /* ============================================================
+       3. Первый экран
+       ============================================================ */
+    .hero { padding: 30px 0 30px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(320px, .76fr);
+      align-items: center;
+      gap: clamp(28px, 4.5vw, 60px);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: var(--wood-dark);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      flex: 0 0 auto;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: .75;
+    }
+    .eyebrow--on-dark { color: var(--amber); }
+
+    h1 {
+      margin: 16px 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(2.35rem, 4.5vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -.028em;
+      text-wrap: balance;
+    }
+    h1 .mark {
+      color: var(--wood-dark);
+      background-image: linear-gradient(180deg, transparent 64%, rgba(233, 164, 91, .58) 64%, rgba(233, 164, 91, .58) 94%, transparent 94%);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      padding: 0 .04em;
+      white-space: nowrap;
+    }
+
+    .hero-lead {
+      max-width: 600px;
+      margin: 0 0 22px;
+      color: var(--ink-2);
+      font-size: clamp(1rem, 1.25vw, 1.1rem);
+      line-height: 1.68;
+    }
+
+    .hero-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hero-points li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .hero-points svg { width: 19px; height: 19px; flex: 0 0 auto; color: var(--wood); }
+
+    .hero-art { position: relative; isolation: isolate; }
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      inset: 22px -12px -16px 22px;
+      z-index: -1;
+      border: 1.5px solid rgba(169, 80, 26, .3);
+      border-radius: 34px;
+      transform: rotate(3.2deg);
+      background: rgba(255, 253, 248, .35);
+    }
+    .hero-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 30px;
+      box-shadow: 0 30px 54px -30px rgba(23, 44, 35, .7);
+      transform: rotate(-1.2deg);
+    }
+
+    /* ============================================================
+       4. Калькулятор: оболочка и форма
+       ============================================================ */
+    .calculator-section {
+      padding: 8px 0 54px;
+      scroll-margin-top: 18px;
+    }
+    .calculator-section:focus { outline: none; }
+
+    .calc-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr);
+      overflow: hidden;
+      border: 1px solid rgba(95, 74, 47, .18);
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .calc-form {
+      min-width: 0;
+      padding: clamp(24px, 3.5vw, 44px);
+    }
+
+    .panel-title {
+      margin: 9px 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 2.5vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -.02em;
+    }
+    .panel-lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.58;
+    }
+
+    .type-fieldset {
+      min-width: 0;
+      margin: 22px 0 0;
+      padding: 0;
+      border: 0;
+    }
+    .type-fieldset legend,
+    .group-label {
+      padding: 0;
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .group-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+    .group-hint {
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .type-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: 11px;
+      padding: 14px 14px 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: #fffdf9;
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .type-card:hover { border-color: #b7a78e; background: #fff; }
+
+    .type-card__input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .type-card__dot {
+      display: grid;
+      place-items: center;
+      width: 19px;
+      height: 19px;
+      margin-top: 1px;
+      flex: 0 0 auto;
+      border: 1.5px solid #b8aa95;
+      border-radius: 50%;
+      background: #fff;
+      transition: border-color .18s ease;
+    }
+    .type-card__dot::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--wood);
+      transform: scale(0);
+      transition: transform .18s ease;
+    }
+
+    .type-card__content {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .type-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+    }
+    .type-card__name {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .type-card__rate {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 23px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1e9dd;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background .18s ease, color .18s ease;
+    }
+    .type-card__desc {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.42;
+    }
+
+    .type-card__input:checked + .type-card__dot { border-color: var(--wood); }
+    .type-card__input:checked + .type-card__dot::after { transform: scale(1); }
+    .type-card:has(.type-card__input:checked),
+    .type-card.is-checked {
+      border-color: var(--wood);
+      background: #fdf5ec;
+      box-shadow: inset 0 0 0 1px var(--wood), 0 12px 24px -22px rgba(169, 80, 26, .6);
+    }
+    .type-card:has(.type-card__input:checked) .type-card__dot,
+    .type-card.is-checked .type-card__dot { border-color: var(--wood); }
+    .type-card:has(.type-card__input:checked) .type-card__dot::after,
+    .type-card.is-checked .type-card__dot::after { transform: scale(1); }
+    .type-card:has(.type-card__input:checked) .type-card__rate,
+    .type-card.is-checked .type-card__rate { background: var(--wood); color: #fffaf3; }
+    .type-card:has(.type-card__input:focus-visible) {
+      outline: 3px solid #2c7896;
+      outline-offset: 3px;
+    }
+
+    .field-group { margin-top: 22px; }
+
+    .dims-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 12px;
+    }
+
+    .field { min-width: 0; }
+    .field > label,
+    .label-row label {
+      display: block;
+      margin: 0 0 7px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control { position: relative; }
+    .control input {
+      display: block;
+      width: 100%;
+      height: 58px;
+      padding: 0 44px 0 15px;
+      border: 1.5px solid #ccbfab;
+      border-radius: 14px;
+      background: #fffefb;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .control input:hover { border-color: #b5a58c; }
+    .control input:focus {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      border-color: var(--wood);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(169, 80, 26, .14);
+    }
+    .unit {
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .field.is-invalid .control input {
+      border-color: var(--danger);
+      background: #fffafa;
+      box-shadow: 0 0 0 3px rgba(164, 38, 27, .10);
+    }
+    .field.is-invalid .control input:focus { box-shadow: 0 0 0 4px rgba(164, 38, 27, .15); }
+    .field.is-invalid .unit { color: var(--danger); }
+
+    .field-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 7px 0 0;
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.38;
+    }
+    .field-error::before {
+      content: "!";
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+    }
+
+    .presets {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .presets__label {
+      flex: 0 0 auto;
+      padding-top: 8px;
+      margin-right: 2px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .presets__list {
+      display: flex;
+      flex: 1 1 320px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset {
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fbf7f0;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: border-color .18s ease, background .18s ease, color .18s ease;
+    }
+    .preset:hover { border-color: var(--wood); background: #fff; color: var(--wood-dark); }
+    .preset[aria-pressed="true"] {
+      border-color: var(--wood);
+      background: var(--wood-tint);
+      color: var(--wood-dark);
+      box-shadow: inset 0 0 0 1px rgba(169, 80, 26, .18);
+    }
+
+    .form-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 60px;
+      padding: 0 22px;
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      user-select: none;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+    }
+    .btn svg { flex: 0 0 auto; }
+
+    .btn--primary {
+      background: var(--wood);
+      color: #fffaf3;
+      box-shadow: 0 16px 28px -14px rgba(140, 63, 17, .72), inset 0 1px 0 rgba(255, 255, 255, .16);
+    }
+    .btn--primary:hover {
+      background: var(--wood-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 18px 30px -14px rgba(140, 63, 17, .82), inset 0 1px 0 rgba(255, 255, 255, .16);
+    }
+    .btn--primary:active { background: #7a3610; transform: translateY(0); }
+    .btn--primary:hover .btn__arrow { transform: translateX(3px); }
+    .btn__arrow { transition: transform .18s ease; }
+
+    .btn--ghost {
+      padding-inline: 18px;
+      border-color: var(--line-strong);
+      background: #fbf7f0;
+      color: var(--ink);
+    }
+    .btn--ghost:hover { background: #f4ecdf; border-color: #a89880; }
+    .btn--ghost svg { color: var(--wood-dark); }
+
+    .privacy-note {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .privacy-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--wood-dark); }
+
+    /* ============================================================
+       5. Калькулятор: панель результата
+       ============================================================ */
+    .calc-result {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      overflow: hidden;
+      padding: clamp(24px, 3.1vw, 40px);
+      color: #f8f1e4;
+      background:
+        radial-gradient(120% 90% at 100% 0%, #2e5341 0%, rgba(46, 83, 65, 0) 58%),
+        linear-gradient(155deg, #1e3a2e 0%, #172d24 100%);
+    }
+    .calc-result::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: -210px;
+      right: -210px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at center, transparent 0 22px, rgba(233, 164, 91, .10) 22px 24px);
+      pointer-events: none;
+    }
+    .calc-result::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      bottom: -130px;
+      left: -90px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(233, 164, 91, .15) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    .result-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .result-title {
+      margin: 9px 0 0;
+      color: #fffaf0;
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.4vw, 2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -.015em;
+    }
+
+    .result-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      max-width: 100%;
+      margin: 14px 0 18px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .07);
+      color: #f5ebdc;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-summary::before {
+      content: "";
+      flex: 0 0 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 4px rgba(233, 164, 91, .15);
+    }
+    .result-summary.is-muted { color: rgba(248, 241, 228, .66); }
+    .result-summary.is-muted::before { background: rgba(248, 241, 228, .42); box-shadow: none; }
+
+    .result-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 16px;
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .07);
+      color: rgba(248, 241, 228, .86);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .result-notice.is-warning {
+      border-color: rgba(233, 164, 91, .48);
+      background: rgba(233, 164, 91, .13);
+      color: #ffe0b8;
+    }
+    .result-notice__icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(248, 241, 228, .18);
+      color: #fffaf0;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .result-notice.is-warning .result-notice__icon { background: var(--amber); color: #1b2d24; }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .answer {
+      min-width: 0;
+      padding: 16px 16px 15px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .065);
+    }
+    .answer__label {
+      margin: 0 0 12px;
+      color: var(--amber);
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .answer__value {
+      margin: 0;
+      color: #fffaf0;
+      font-family: var(--font-sans);
+      font-size: clamp(1.8rem, 3vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    .answer__value.is-compact { font-size: 1.7rem; letter-spacing: -.03em; }
+    .answer__unit {
+      margin-left: 2px;
+      font-size: .48em;
+      font-weight: 700;
+      letter-spacing: 0;
+      opacity: .82;
+    }
+    .answer__note {
+      margin: 10px 0 0;
+      color: rgba(248, 241, 228, .65);
+      font-size: 12px;
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .answer--accent {
+      border-color: rgba(255, 255, 255, .2);
+      background: linear-gradient(150deg, #f0b16b 0%, #e29a4f 100%);
+      box-shadow: 0 18px 28px -20px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .35);
+    }
+    .answer--accent .answer__label { color: rgba(23, 43, 34, .8); }
+    .answer--accent .answer__value { color: #172b22; }
+    .answer--accent .answer__note { color: rgba(23, 43, 34, .86); }
+
+    .calc-result.is-empty .answer:not(.answer--accent) .answer__value,
+    .calc-result.is-empty .val { color: rgba(248, 241, 228, .46); }
+    .calc-result.is-empty .answer--accent {
+      border-color: rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .045);
+      box-shadow: none;
+    }
+    .calc-result.is-empty .answer--accent .answer__label { color: var(--amber); }
+    .calc-result.is-empty .answer--accent .answer__value { color: rgba(248, 241, 228, .46); }
+    .calc-result.is-empty .row-total .val { color: rgba(233, 164, 91, .58); }
+
+    .table-wrap { min-width: 0; }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-table thead th {
+      padding: 0 0 10px;
+      border-bottom: 1px solid rgba(248, 241, 228, .24);
+      color: rgba(248, 241, 228, .64);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      line-height: 1.3;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    .result-table thead th:last-child { text-align: right; }
+
+    .result-table tbody th {
+      width: 56%;
+      padding: 13px 12px 13px 0;
+      border-bottom: 1px solid rgba(248, 241, 228, .1);
+      color: rgba(248, 241, 228, .84);
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: left;
+      vertical-align: top;
+    }
+    .result-table tbody td {
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(248, 241, 228, .1);
+      text-align: right;
+      vertical-align: top;
+    }
+    .val {
+      display: block;
+      color: #fffaf0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .val-note {
+      display: block;
+      margin-top: 3px;
+      color: rgba(248, 241, 228, .65);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .result-table .row-total th,
+    .result-table .row-total td {
+      padding-top: 16px;
+      padding-bottom: 2px;
+      border-bottom: 0;
+    }
+    .result-table .row-total th { color: #fffaf0; font-weight: 700; font-size: 15px; }
+    .result-table .row-total .val { color: var(--amber); font-size: 20px; letter-spacing: -.015em; }
+    .result-table .row-total .val-note { color: rgba(248, 241, 228, .68); }
+
+    .result-foot {
+      margin: auto 0 0;
+      padding-top: 18px;
+      color: rgba(248, 241, 228, .55);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .noscript {
+      margin: 0 0 16px;
+      padding: 12px 16px;
+      border: 1px solid #e9b8b1;
+      border-radius: 14px;
+      background: #fbe9e5;
+      color: #7a1c14;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       6. Содержательные разделы
+       ============================================================ */
+    .section { padding: 56px 0; scroll-margin-top: 16px; }
+
+    .section-head { max-width: 720px; margin-bottom: 30px; }
+    .section-title {
+      margin: 10px 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -.022em;
+      text-wrap: balance;
+    }
+    .section-lead {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.68;
+    }
+
+    /* --- Популярные размеры --- */
+    .popular-table {
+      width: min(var(--wrap), calc(100% - 48px));
+      margin-inline: auto;
+      padding: clamp(22px, 3vw, 34px) clamp(18px, 3vw, 34px);
+      border: 1px solid rgba(94, 75, 49, .16);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .popular-table h2 {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.5vw, 2.05rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.018em;
+      text-wrap: balance;
+    }
+    .popular-table table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    .popular-table thead th {
+      padding: 0 12px 11px;
+      border-bottom: 1.5px solid var(--line-strong);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      line-height: 1.35;
+      text-align: right;
+      text-transform: uppercase;
+    }
+    .popular-table thead th:first-child { padding-left: 0; text-align: left; }
+    .popular-table thead th:last-child { padding-right: 0; }
+    .popular-table tbody td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-2);
+      font-size: 15px;
+      line-height: 1.45;
+      text-align: right;
+    }
+    .popular-table tbody td:first-child {
+      padding-left: 0;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .popular-table tbody td:last-child {
+      padding-right: 0;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .popular-table tbody tr:last-child td {
+      padding-bottom: 2px;
+      border-bottom: 0;
+    }
+
+    /* --- Как считаем --- */
+    .how-section { padding-top: 30px; }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .formula-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 26px 24px 24px;
+      border: 1px solid rgba(94, 75, 49, .16);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .formula-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .formula-card__num {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      border-radius: 13px;
+      background: var(--wood-tint);
+      color: var(--wood-dark);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .formula-card__tag {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      line-height: 1.4;
+      text-align: right;
+      text-transform: uppercase;
+    }
+    .formula-card h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -.01em;
+    }
+    .formula-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.64;
+    }
+    .formula {
+      margin-top: auto;
+      padding: 13px 12px;
+      border: 1px dashed #cdbda6;
+      border-radius: 12px;
+      background: #f4ede2;
+      color: var(--forest);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .example {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px 28px;
+      margin-top: 20px;
+      padding: 20px 24px;
+      border-radius: 20px;
+      background: var(--forest);
+      color: #f8f1e4;
+    }
+    .example__intro {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      min-width: 0;
+    }
+    .example__badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #182b22;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .example__intro p {
+      margin: 0;
+      color: rgba(248, 241, 228, .82);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .example__intro strong { color: #fffaf0; }
+    .example__chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .example__chain li {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      color: rgba(248, 241, 228, .66);
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .example__chain li + li::before {
+      content: "→";
+      margin: 0 9px;
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .example__chain strong {
+      color: #fffaf0;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* --- Обрезная или необрезная --- */
+    .types-section { padding-top: 26px; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .type-info {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(24px, 3vw, 36px);
+      border: 1px solid rgba(94, 75, 49, .16);
+      border-radius: 26px;
+    }
+    .type-info--edged { background: var(--surface); box-shadow: var(--shadow-sm); }
+    .type-info--unedged {
+      border-color: rgba(169, 80, 26, .24);
+      background: linear-gradient(150deg, #f5e3ce 0%, #ecd4b8 100%);
+    }
+    .type-info--unedged::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at center, transparent 0 16px, rgba(169, 80, 26, .10) 16px 17.5px);
+      pointer-events: none;
+    }
+    .type-info > * { position: relative; z-index: 1; }
+
+    .type-info__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .type-info__top .eyebrow { padding-top: 8px; }
+    .type-info__rate {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex: 0 0 auto;
+      text-align: right;
+    }
+    .type-info__rate strong {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.03em;
+      color: var(--wood-dark);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .type-info__rate span {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .type-info h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -.02em;
+    }
+    .type-info__desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .type-info--unedged .type-info__desc { color: #5b4c3c; }
+    .type-info--unedged .type-info__rate span { color: #6e5a47; }
+
+    .ticks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .ticks li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+    .ticks li::before {
+      content: "✓";
+      display: grid;
+      place-items: center;
+      flex: 0 0 19px;
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      border-radius: 50%;
+      background: rgba(169, 80, 26, .13);
+      color: var(--wood-dark);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .compare-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 18px 0 0;
+      padding: 14px 16px;
+      border: 1px solid rgba(94, 75, 49, .16);
+      border-radius: 16px;
+      background: rgba(255, 253, 248, .62);
+      color: var(--ink-2);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .compare-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--wood-dark); }
+
+    /* --- Частые вопросы --- */
+    .faq-section { padding-top: 26px; }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+      align-items: start;
+      gap: clamp(28px, 5vw, 64px);
+    }
+    .faq-intro .section-head { margin-bottom: 0; }
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .faq-item {
+      border: 1px solid rgba(94, 75, 49, .16);
+      border-radius: 16px;
+      background: var(--surface);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .faq-item[open] {
+      border-color: rgba(169, 80, 26, .34);
+      box-shadow: 0 16px 28px -26px rgba(60, 40, 18, .55);
+    }
+    .faq-item summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px 20px;
+      border-radius: 16px;
+      color: var(--ink);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      list-style: none;
+      cursor: pointer;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-icon {
+      position: relative;
+      flex: 0 0 26px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--wood-tint);
+      transition: background .18s ease, transform .22s ease;
+    }
+    .faq-icon::before,
+    .faq-icon::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 11px;
+      height: 1.8px;
+      border-radius: 2px;
+      background: var(--wood-dark);
+      transform: translate(-50%, -50%);
+      transition: transform .2s ease, background .18s ease;
+    }
+    .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+    .faq-item[open] .faq-icon { background: var(--wood); transform: rotate(180deg); }
+    .faq-item[open] .faq-icon::before,
+    .faq-item[open] .faq-icon::after { background: #fffaf3; }
+    .faq-item[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+    .faq-answer { padding: 0 20px 20px; }
+    .faq-answer p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .faq-answer strong { color: var(--ink-2); font-weight: 700; }
+
+    /* ============================================================
+       7. Подвал
+       ============================================================ */
+    .site-footer {
+      padding: 26px 0 34px;
+      border-top: 1px solid rgba(95, 74, 47, .18);
+    }
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+    }
+    .brand--footer .brand__mark { width: 38px; height: 38px; border-radius: 11px; }
+    .brand--footer .brand__mark svg { width: 24px; height: 24px; }
+    .brand--footer .brand__name { font-size: 20px; }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 4px;
+    }
+    .footer-nav a {
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .18s ease, color .18s ease;
+    }
+    .footer-nav a:hover { background: rgba(255, 253, 248, .72); color: var(--wood-dark); }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin: 18px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid rgba(95, 74, 47, .12);
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .footer-note p { margin: 0; }
+
+    /* ============================================================
+       8. Адаптивность
+       ============================================================ */
+    @media (max-width: 1040px) {
+      .site-nav { display: none; }
+    }
+
+    @media (max-width: 980px) {
+      .hero { padding-top: 24px; }
+      .hero-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero-art { display: none; }
+      .hero-lead { max-width: 680px; }
+
+      .calc-shell { grid-template-columns: minmax(0, 1fr); }
+      .calc-result { min-height: 0; }
+      .result-foot { margin-top: 22px; }
+      .answer__value { font-size: 2.7rem; }
+      .answer__value.is-compact { font-size: 2rem; }
+
+      .formula-grid { grid-template-columns: minmax(0, 1fr); }
+      .formula-card { padding: 24px 24px 22px; }
+      .formula-card__top { margin-bottom: 18px; }
+
+      .compare-grid { grid-template-columns: minmax(0, 1fr); }
+      .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .faq-intro .section-head { margin-bottom: 0; }
+    }
+
+    @media (max-width: 700px) {
+      .wrap { width: calc(100% - 32px); }
+      .section { padding: 44px 0; }
+      .how-section,
+      .types-section,
+      .faq-section { padding-top: 18px; }
+      .calculator-section { padding-bottom: 42px; }
+      .popular-table { width: calc(100% - 32px); }
+
+      .example { padding: 18px 18px; border-radius: 18px; }
+      .example__chain { gap: 2px 0; }
+      .type-info { border-radius: 22px; }
+    }
+
+    @media (max-width: 560px) {
+      .type-grid { grid-template-columns: minmax(0, 1fr); }
+      .dims-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+      .field--length { grid-column: 1 / -1; }
+      .control input { height: 56px; padding-left: 14px; font-size: 19px; }
+      .presets__label { flex-basis: 100%; padding-top: 0; margin-bottom: 2px; }
+      .presets__list { flex-basis: 100%; }
+      .answer__value { font-size: 2.25rem; }
+    }
+
+    @media (max-width: 460px) {
+      .brand__tag { display: none; }
+      .brand__mark { width: 40px; height: 40px; border-radius: 12px; }
+      .brand__mark svg { width: 25px; height: 25px; }
+      .brand__name { font-size: 20px; }
+      .header-cta { padding: 9px 14px; font-size: 13.5px; }
+      .header-cta svg { display: none; }
+
+      .hero { padding: 18px 0 20px; }
+      .eyebrow { gap: 8px; font-size: 10.5px; letter-spacing: .1em; }
+      .eyebrow::before { width: 16px; }
+      h1 { margin: 12px 0 13px; font-size: clamp(2rem, 8.9vw, 2.3rem); line-height: 1.04; }
+      .hero-lead { margin-bottom: 16px; font-size: 15px; line-height: 1.6; }
+      .hero-points { gap: 7px 12px; }
+      .hero-points li { gap: 7px; font-size: 12.5px; }
+      .hero-points svg { width: 17px; height: 17px; }
+
+      .calc-shell { border-radius: 24px; }
+      .calc-form,
+      .calc-result { padding: 22px 18px; }
+      .answers { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .answer { padding: 15px 16px 14px; }
+      .answer__value,
+      .answer__value.is-compact { font-size: 2.15rem; }
+      .answer__note { margin-top: 8px; }
+      .form-actions { grid-template-columns: minmax(0, 1fr); }
+      .btn { width: 100%; }
+      .preset { padding: 6px 10px; font-size: 12px; }
+
+      .result-table tbody th { font-size: 13.5px; padding-right: 8px; }
+      .val { font-size: 14px; }
+      .result-table .row-total .val { font-size: 18px; }
+      .val-note { font-size: 11.5px; }
+
+      .section-title { font-size: clamp(1.75rem, 8vw, 2.1rem); }
+      .popular-table { padding: 20px 16px; border-radius: 18px; }
+      .popular-table h2 { margin-bottom: 14px; font-size: 1.45rem; }
+      .popular-table thead th { padding: 0 6px 9px; font-size: 9.5px; letter-spacing: .05em; }
+      .popular-table tbody td { padding: 10px 6px; font-size: 13px; }
+      .popular-table tbody td:first-child { font-size: 12.5px; }
+      .formula-card { padding: 20px 18px; border-radius: 18px; }
+      .formula { font-size: 12.5px; }
+      .type-info { padding: 22px 18px; }
+      .faq-item summary { padding: 15px 16px; font-size: 14.5px; }
+      .faq-answer { padding: 0 16px 17px; }
+    }
+
+    @media (max-width: 360px) {
+      .wrap { width: calc(100% - 24px); }
+      .popular-table { width: calc(100% - 24px); padding: 18px 14px; }
+      .calc-form,
+      .calc-result { padding: 20px 15px; }
+      .header-cta { padding: 8px 12px; }
+      .brand { gap: 9px; }
+      .brand__name { font-size: 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .top-stripe, .site-header, .hero-art, .hero-points, .presets, .form-actions, .privacy-note, .site-footer, .faq-section, .types-section { display: none !important; }
+      .calc-shell { display: block; box-shadow: none; border-color: #999; }
+      .calc-result { color: #000; background: #fff; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#calculator">Перейти к калькулятору</a>
+  <div class="top-stripe" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="ДоскоМетр — в начало страницы">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M3.5 7.6 20.8 4l3.7 5.4L7.2 13 3.5 7.6Z" fill="currentColor"/>
+            <path d="M4.5 14.6 21.8 11l3.2 5.1L7.7 19.7l-3.2-5.1Z" fill="#f7f0e4" opacity=".92"/>
+            <path d="M6.6 21.2 23 17.8l2.4 4.3L9.2 25.4l-2.6-4.2Z" fill="currentColor" opacity=".72"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">ДоскоМетр</span>
+          <span class="brand__tag">пиломатериалы без лишних кубов</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="#calculator">Калькулятор</a>
+        <a href="#how">Как считаем</a>
+        <a href="#types">Тип доски</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+
+      <a class="header-cta" href="#calculator">
+        Рассчитать
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= Первый экран ================= -->
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Бесплатный онлайн-калькулятор · без регистрации</p>
+          <h1 id="pageTitle">Сколько досок <span class="mark">в кубе</span> — и сколько кубов нужно</h1>
+          <p class="hero-lead">Переведите размеры доски в кубометры за пару секунд. Калькулятор покажет объём одной доски и всей партии, количество штук в 1 м³ и итог с запасом на отходы.</p>
+          <ul class="hero-points" aria-label="Возможности калькулятора">
+            <li>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".14"/><path d="M6 10.2l2.6 2.6L14.3 7.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Обрезная и необрезная
+            </li>
+            <li>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".14"/><path d="M6 10.2l2.6 2.6L14.3 7.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Расчёт за секунду
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-art" aria-hidden="false">
+          <svg class="hero-svg" viewBox="0 0 460 340" role="img" aria-labelledby="heroArtTitle" xmlns="http://www.w3.org/2000/svg">
+            <title id="heroArtTitle">Штабель досок и формула объёма: один кубический метр равен миллиарду кубических миллиметров</title>
+            <defs>
+              <linearGradient id="artBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#284b3b"/>
+                <stop offset="1" stop-color="#152a21"/>
+              </linearGradient>
+              <linearGradient id="boardTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f2b873"/>
+                <stop offset="1" stop-color="#da924c"/>
+              </linearGradient>
+              <linearGradient id="boardFront" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b8672b"/>
+                <stop offset="1" stop-color="#8e4a1b"/>
+              </linearGradient>
+              <linearGradient id="boardEnd" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#dc9753"/>
+                <stop offset="1" stop-color="#b86c31"/>
+              </linearGradient>
+              <pattern id="artGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M28 0H0V28" fill="none" stroke="#f7f0e4" stroke-opacity=".06" stroke-width="1"/>
+              </pattern>
+            </defs>
+
+            <rect width="460" height="340" rx="30" fill="url(#artBg)"/>
+            <rect width="460" height="340" rx="30" fill="url(#artGrid)"/>
+            <circle cx="424" cy="306" r="132" fill="#e9a45b" fill-opacity=".10"/>
+            <circle cx="424" cy="306" r="92" fill="none" stroke="#e9a45b" stroke-opacity=".22" stroke-width="1.5"/>
+            <circle cx="424" cy="306" r="54" fill="none" stroke="#e9a45b" stroke-opacity=".18" stroke-width="1.5"/>
+
+            <text x="30" y="46" fill="#f7f0e4" fill-opacity=".66" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="2.1">ЕДИНИЦА ОБЪЁМА</text>
+            <text x="27" y="94" fill="#f7f0e4" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700">1 м³</text>
+            <text x="30" y="117" fill="#f7f0e4" fill-opacity=".6" font-family="Segoe UI, Arial, sans-serif" font-size="12">1 000 000 000 мм³</text>
+
+            <g transform="translate(264 28)">
+              <rect width="170" height="36" rx="11" fill="#f7f0e4"/>
+              <circle cx="16" cy="18" r="4" fill="#a9501a"/>
+              <text x="28" y="22.5" fill="#1f3a2e" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="700">V = L×W×T / 10⁹</text>
+            </g>
+
+            <ellipse cx="242" cy="319" rx="184" ry="15" fill="#07120d" fill-opacity=".48"/>
+
+            <!-- Нижняя доска штабеля -->
+            <g>
+              <polygon points="116,305 402,239 402,261 116,327" fill="#6c3715"/>
+              <polygon points="50,273 116,305 116,327 50,295" fill="#96582c"/>
+              <polygon points="50,273 336,207 402,239 116,305" fill="#aa6632"/>
+              <path d="M136 318 C220 298 310 278 388 258" fill="none" stroke="#f0b673" stroke-opacity=".14" stroke-width="1.2"/>
+              <path d="M62 283 C68 286 70 291 68 297" fill="none" stroke="#7a3d16" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M84 292 C88 296 91 301 92 306" fill="none" stroke="#7a3d16" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Третья доска -->
+            <g>
+              <polygon points="116,280 402,214 402,236 116,302" fill="#773e18"/>
+              <polygon points="50,248 116,280 116,302 50,270" fill="#a46332"/>
+              <polygon points="50,248 336,182 402,214 116,280" fill="#b26d37"/>
+              <path d="M136 293 C220 273 310 253 388 233" fill="none" stroke="#f0b673" stroke-opacity=".15" stroke-width="1.2"/>
+              <path d="M62 258 C68 261 70 266 68 272" fill="none" stroke="#7a3d16" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M84 267 C88 271 91 276 92 281" fill="none" stroke="#7a3d16" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Вторая доска -->
+            <g>
+              <polygon points="116,255 402,189 402,211 116,277" fill="#834319"/>
+              <polygon points="50,223 116,255 116,277 50,245" fill="#ad6a36"/>
+              <polygon points="50,223 336,157 402,189 116,255" fill="#bb753c"/>
+              <path d="M136 268 C220 248 310 228 388 208" fill="none" stroke="#f0b673" stroke-opacity=".17" stroke-width="1.2"/>
+              <path d="M62 233 C68 236 70 241 68 247" fill="none" stroke="#7a3d16" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M84 242 C88 246 91 251 92 256" fill="none" stroke="#7a3d16" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Верхняя доска -->
+            <g>
+              <polygon points="116,230 402,164 402,186 116,252" fill="url(#boardFront)"/>
+              <polygon points="50,198 116,230 116,252 50,220" fill="url(#boardEnd)"/>
+              <polygon points="50,198 336,132 402,164 116,230" fill="url(#boardTop)"/>
+
+              <path d="M136 243 C220 223 310 203 388 183" fill="none" stroke="#f6c187" stroke-opacity=".24" stroke-width="1.3"/>
+              <path d="M146 247 C228 229 320 208 376 193" fill="none" stroke="#5f2e10" stroke-opacity=".22" stroke-width="1.1"/>
+
+              <path d="M67.2 206.3 313.1 149.6" fill="none" stroke="#9f5521" stroke-opacity=".34" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M84.3 214.6 347.4 153.9" fill="none" stroke="#9f5521" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M101.5 223 273.1 183.4" fill="none" stroke="#9f5521" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M92.6 211.4 164.6 196.2" fill="none" stroke="#9f5521" stroke-opacity=".24" stroke-width="1.2" stroke-linecap="round"/>
+              <ellipse cx="264.7" cy="171.2" rx="10" ry="3.8" fill="#b5682c" fill-opacity=".3" transform="rotate(-13 264.7 171.2)"/>
+              <ellipse cx="264.7" cy="171.2" rx="5" ry="1.8" fill="none" stroke="#8f4b1b" stroke-opacity=".5" stroke-width="1.1" transform="rotate(-13 264.7 171.2)"/>
+
+              <path d="M62 208 C68 211 70 216 68 222" fill="none" stroke="#7a3d16" stroke-opacity=".48" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M84 217 C88 221 91 226 92 231" fill="none" stroke="#7a3d16" stroke-opacity=".48" stroke-width="1.2" stroke-linecap="round"/>
+
+              <path d="M50 198 336 132" fill="none" stroke="#ffe1bb" stroke-opacity=".32" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M50 198 116 230" fill="none" stroke="#ffe1bb" stroke-opacity=".34" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M116 230 402 164" fill="none" stroke="#ffe1bb" stroke-opacity=".46" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Калькулятор ================= -->
+    <section class="calculator-section" id="calculator" tabindex="-1" aria-labelledby="form-title">
+      <div class="wrap">
+        <noscript>
+          <div class="noscript">Для работы калькулятора нужен JavaScript. Включите его в настройках браузера и обновите страницу — расчёт выполняется прямо на странице.</div>
+        </noscript>
+
+        <div class="calc-shell">
+          <div class="calc-form">
+            <div class="panel-heading">
+              <p class="eyebrow">01 · Исходные данные</p>
+              <h2 class="panel-title" id="form-title">Параметры доски</h2>
+              <p class="panel-lead">Укажите размеры в миллиметрах и количество штук, затем нажмите «Рассчитать объём».</p>
+            </div>
+
+            <form id="calcForm" novalidate autocomplete="off" aria-labelledby="form-title">
+              <fieldset class="type-fieldset">
+                <legend>Тип доски</legend>
+                <div class="type-grid">
+                  <label class="type-card is-checked">
+                    <input class="type-card__input" type="radio" name="boardType" value="edged" checked>
+                    <span class="type-card__dot" aria-hidden="true"></span>
+                    <span class="type-card__content">
+                      <span class="type-card__head">
+                        <span class="type-card__name">Обрезная</span>
+                        <span class="type-card__rate">0%</span>
+                      </span>
+                      <span class="type-card__desc">Без дополнительного запаса</span>
+                    </span>
+                  </label>
+                  <label class="type-card">
+                    <input class="type-card__input" type="radio" name="boardType" value="unedged">
+                    <span class="type-card__dot" aria-hidden="true"></span>
+                    <span class="type-card__content">
+                      <span class="type-card__head">
+                        <span class="type-card__name">Необрезная</span>
+                        <span class="type-card__rate">+15%</span>
+                      </span>
+                      <span class="type-card__desc">Запас на обзол и отходы</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="field-group">
+                <div class="group-label">
+                  <span id="dimsLabel">Размеры доски</span>
+                  <span class="group-hint">в миллиметрах</span>
+                </div>
+                <div class="dims-grid" role="group" aria-labelledby="dimsLabel">
+                  <div class="field field--length">
+                    <label for="length">Длина</label>
+                    <div class="control">
+                      <input id="length" name="length" type="text" inputmode="decimal" required aria-describedby="length-error" autocomplete="off" spellcheck="false">
+                      <span class="unit" aria-hidden="true">мм</span>
+                    </div>
+                    <p class="field-error" id="length-error" hidden></p>
+                  </div>
+                  <div class="field field--width">
+                    <label for="width">Ширина</label>
+                    <div class="control">
+                      <input id="width" name="width" type="text" inputmode="decimal" required aria-describedby="width-error" autocomplete="off" spellcheck="false">
+                      <span class="unit" aria-hidden="true">мм</span>
+                    </div>
+                    <p class="field-error" id="width-error" hidden></p>
+                  </div>
+                  <div class="field field--thickness">
+                    <label for="thickness">Толщина</label>
+                    <div class="control">
+                      <input id="thickness" name="thickness" type="text" inputmode="decimal" required aria-describedby="thickness-error" autocomplete="off" spellcheck="false">
+                      <span class="unit" aria-hidden="true">мм</span>
+                    </div>
+                    <p class="field-error" id="thickness-error" hidden></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="label-row">
+                  <label for="quantity">Количество</label>
+                  <span class="group-hint">целое число</span>
+                </div>
+                <div class="field">
+                  <div class="control">
+                    <input id="quantity" name="quantity" type="text" inputmode="numeric" required aria-describedby="quantity-error" autocomplete="off" spellcheck="false">
+                    <span class="unit" aria-hidden="true">шт.</span>
+                  </div>
+                  <p class="field-error" id="quantity-error" hidden></p>
+                </div>
+              </div>
+
+              <div class="presets" role="group" aria-labelledby="presetsLabel">
+                <span class="presets__label" id="presetsLabel">Популярные размеры:</span>
+                <div class="presets__list">
+                  <button type="button" class="preset" data-length="6000" data-width="100" data-thickness="25" aria-pressed="false">25 × 100 × 6000</button>
+                  <button type="button" class="preset" data-length="6000" data-width="150" data-thickness="25" aria-pressed="false">25 × 150 × 6000</button>
+                  <button type="button" class="preset" data-length="6000" data-width="150" data-thickness="40" aria-pressed="false">40 × 150 × 6000</button>
+                  <button type="button" class="preset" data-length="6000" data-width="150" data-thickness="50" aria-pressed="false">50 × 150 × 6000</button>
+                  <button type="button" class="preset" data-length="6000" data-width="200" data-thickness="50" aria-pressed="false">50 × 200 × 6000</button>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary" id="calcBtn">
+                  <span>Рассчитать объём</span>
+                  <svg class="btn__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="btn btn--ghost" id="resetBtn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                  <span>Очистить</span>
+                </button>
+              </div>
+
+              <p class="privacy-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Расчёт выполняется прямо в браузере — данные никуда не отправляются.
+              </p>
+            </form>
+          </div>
+
+          <aside class="calc-result is-empty" id="resultPanel" aria-labelledby="result-title">
+            <div class="result-inner">
+              <div class="result-head">
+                <p class="eyebrow eyebrow--on-dark">02 · Результат</p>
+                <h2 class="result-title" id="result-title">Ведомость расчёта</h2>
+              </div>
+
+              <p class="result-summary is-muted" id="resultSummary">Ожидаем данные для расчёта</p>
+
+              <div class="result-notice" id="resultNotice" role="status">
+                <span class="result-notice__icon" id="resultNoticeIcon" aria-hidden="true">i</span>
+                <span id="resultNoticeText">Введите размеры доски и количество — результат появится здесь.</span>
+              </div>
+
+              <div class="answers">
+                <div class="answer">
+                  <p class="answer__label">Досок в 1 м³</p>
+                  <p class="answer__value" id="tilePerCube">—</p>
+                  <p class="answer__note" id="tilePerCubeNote" hidden></p>
+                </div>
+                <div class="answer answer--accent">
+                  <p class="answer__label">Итого с запасом</p>
+                  <p class="answer__value" id="tileTotal">—</p>
+                  <p class="answer__note" id="tileTotalNote" hidden></p>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="result-table">
+                  <caption class="sr-only">Результаты расчёта объёма досок</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Параметр</th>
+                      <th scope="col">Значение</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Объём одной доски</th>
+                      <td><span class="val" id="valOne">—</span></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Объём всей партии</th>
+                      <td>
+                        <span class="val" id="valBatch">—</span>
+                        <span class="val-note" id="noteBatch" hidden></span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Досок в 1 м³</th>
+                      <td>
+                        <span class="val" id="valPerCube">—</span>
+                        <span class="val-note" id="notePerCube" hidden></span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Запас на отходы</th>
+                      <td>
+                        <span class="val" id="valReserve">—</span>
+                        <span class="val-note" id="noteReserve" hidden></span>
+                      </td>
+                    </tr>
+                    <tr class="row-total">
+                      <th scope="row">Итоговый объём с запасом</th>
+                      <td>
+                        <span class="val" id="valTotal">—</span>
+                        <span class="val-note" id="noteTotal" hidden></span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p class="result-foot">Расчёт справочный: точные объёмы и допуски уточняйте у поставщика.</p>
+            </div>
+          </aside>
+          <p class="sr-only" id="srAnnouncer" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Популярные размеры ================= -->
+    <section class="popular-table">
+      <h2>Сколько досок в кубе: популярные размеры</h2>
+      <table>
+        <thead>
+          <tr><th>Размер, мм</th><th>Объём 1 доски, м³</th><th>Досок в 1 м³</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>25 × 100 × 6000</td><td>0,0150</td><td>66</td></tr>
+          <tr><td>25 × 150 × 6000</td><td>0,0225</td><td>44</td></tr>
+          <tr><td>40 × 150 × 6000</td><td>0,0360</td><td>27</td></tr>
+          <tr><td>50 × 150 × 6000</td><td>0,0450</td><td>22</td></tr>
+          <tr><td>50 × 200 × 6000</td><td>0,0600</td><td>16</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================= Как считаем ================= -->
+    <section class="section how-section" id="how" aria-labelledby="howTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Как считаем</p>
+          <h2 class="section-title" id="howTitle">Понятная формула — без скрытых коэффициентов</h2>
+          <p class="section-lead">Калькулятор переводит миллиметры в метры, считает объём партии и добавляет запас только там, где он нужен.</p>
+        </div>
+
+        <div class="formula-grid">
+          <article class="formula-card">
+            <div class="formula-card__top">
+              <span class="formula-card__num" aria-hidden="true">01</span>
+              <span class="formula-card__tag">Одна доска</span>
+            </div>
+            <h3>Объём одной доски</h3>
+            <p>Длина, ширина и толщина в миллиметрах перемножаются и делятся на 1 миллиард — так получается объём в кубометрах.</p>
+            <div class="formula">V₁ = L × W × T / 1 000 000 000</div>
+          </article>
+
+          <article class="formula-card">
+            <div class="formula-card__top">
+              <span class="formula-card__num" aria-hidden="true">02</span>
+              <span class="formula-card__tag">Один куб</span>
+            </div>
+            <h3>Сколько досок в 1 м³</h3>
+            <p>Единица делится на объём одной доски. Целое количество округляется вниз, а точное дробное значение показывается рядом.</p>
+            <div class="formula">N = 1 / V₁</div>
+          </article>
+
+          <article class="formula-card">
+            <div class="formula-card__top">
+              <span class="formula-card__num" aria-hidden="true">03</span>
+              <span class="formula-card__tag">Вся партия</span>
+            </div>
+            <h3>Объём с запасом</h3>
+            <p>Объём одной доски умножается на количество. Затем добавляется запас: 0% для обрезной и +15% для необрезной доски.</p>
+            <div class="formula">V = V₁ × K × (1 + запас)</div>
+          </article>
+        </div>
+
+        <div class="example">
+          <div class="example__intro">
+            <span class="example__badge">Пример</span>
+            <p><strong>25 × 150 × 6000 мм, 100 шт., необрезная</strong> — запас +15%</p>
+          </div>
+          <ul class="example__chain" aria-label="Цепочка расчёта для примера">
+            <li><strong>0,0225 м³</strong><span>на доску</span></li>
+            <li><strong>44 шт.</strong><span>в кубе</span></li>
+            <li><strong>2,25 м³</strong><span>партия</span></li>
+            <li><strong>2,5875 м³</strong><span>с запасом</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Тип доски ================= -->
+    <section class="section types-section" id="types" aria-labelledby="typesTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Что выбрать</p>
+          <h2 class="section-title" id="typesTitle">Обрезная или необрезная: в чём разница</h2>
+          <p class="section-lead">Тип доски меняет только запас на отходы. Объём одной доски и количество штук в кубе считаются по номинальным размерам.</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="type-info type-info--edged">
+            <div class="type-info__top">
+              <p class="eyebrow">Тип 01</p>
+              <div class="type-info__rate">
+                <strong>0%</strong>
+                <span>запас в расчёте</span>
+              </div>
+            </div>
+            <h3>Обрезная</h3>
+            <p class="type-info__desc">У такой доски ровные кромки и стабильные номинальные размеры. Она подходит для точных работ, где важен чистый результат.</p>
+            <ul class="ticks">
+              <li>Кромки ровные, геометрия предсказуемая</li>
+              <li>Запас на отходы в калькуляторе — 0%</li>
+              <li>Мебель, полы, обшивка, чистовые конструкции</li>
+            </ul>
+          </article>
+
+          <article class="type-info type-info--unedged">
+            <div class="type-info__top">
+              <p class="eyebrow">Тип 02</p>
+              <div class="type-info__rate">
+                <strong>+15%</strong>
+                <span>к объёму партии</span>
+              </div>
+            </div>
+            <h3>Необрезная</h3>
+            <p class="type-info__desc">Боковые кромки остаются с обзолом, поэтому часть объёма уходит в отходы при подборе и раскрое. Калькулятор добавляет к партии 15%.</p>
+            <ul class="ticks">
+              <li>Кромки неровные, возможен обзол</li>
+              <li>Запас на отходы — +15% к объёму партии</li>
+              <li>Черновые конструкции, опалубка, обрешётка, настилы</li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="compare-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.5M12 7.2v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>Для обрезной доски запас в расчёте равен 0%. Если нужна страховка на подрезку или бой, просто увеличьте количество штук и нажмите «Рассчитать объём» — калькулятор пересчитает объём партии.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= Частые вопросы ================= -->
+    <section class="section faq-section" id="faq" aria-labelledby="faqTitle">
+      <div class="wrap faq-grid">
+        <div class="faq-intro">
+          <div class="section-head">
+            <p class="eyebrow">Вопросы и ответы</p>
+            <h2 class="section-title" id="faqTitle">Частые вопросы о расчёте досок</h2>
+            <p class="section-lead">Коротко о том, откуда берутся дробные значения, зачем нужен запас и насколько точен результат.</p>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span>Почему в ответе 44 доски, а не 44,44?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>В 1 м³ помещается 44,44 доски 25 × 150 × 6000 мм, но купить или отпилить 0,44 доски нельзя. Поэтому в ответе показывается <strong>44 целых доски</strong>, а точное дробное значение стоит рядом — оно помогает пересчитать партию или сравнить с ценой за кубометр.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Почему для необрезной доски запас 15%, а для обрезной — 0%?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>У обрезной доски ровные кромки и заданные размеры, поэтому расчёт идёт по номинальному объёму. У необрезной часть объёма уходит на обзол и неровные кромки — <strong>+15%</strong> компенсируют эти отходы. Если обрезной доске тоже нужен запас на подрезку, увеличьте количество штук.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>В каких единицах вводить размеры?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Длину, ширину и толщину указывайте в <strong>миллиметрах</strong> — так же, как в прайсах и на бирках пиломатериалов. Дробные значения можно вводить через запятую или точку, например 25,5. Результат всегда показывается в кубических метрах.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Можно ли считать брус, вагонку или половую доску?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Да, если ввести их номинальные толщину, ширину и длину в миллиметрах. Для шпунтованных и профилированных материалов берите габаритные размеры, а для точной закупки уточняйте фактический объём у поставщика.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Насколько точен результат?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Расчёт основан на введённых номинальных размерах и математически точен. Он не учитывает реальные допуски по ГОСТу, влажность и усушку, толщину пропила и особенности упаковки. Поэтому итоговый объём стоит сверить с фактическими замерами при приёмке.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="brand brand--footer" href="#top" aria-label="ДоскоМетр — в начало страницы">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path d="M3.5 7.6 20.8 4l3.7 5.4L7.2 13 3.5 7.6Z" fill="currentColor"/>
+              <path d="M4.5 14.6 21.8 11l3.2 5.1L7.7 19.7l-3.2-5.1Z" fill="#f7f0e4" opacity=".92"/>
+              <path d="M6.6 21.2 23 17.8l2.4 4.3L9.2 25.4l-2.6-4.2Z" fill="currentColor" opacity=".72"/>
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">ДоскоМетр</span>
+          </span>
+        </a>
+
+        <nav class="footer-nav" aria-label="Навигация в подвале">
+          <a href="#calculator">Калькулятор</a>
+          <a href="#how">Как считаем</a>
+          <a href="#types">Тип доски</a>
+          <a href="#faq">Вопросы</a>
+        </nav>
+      </div>
+
+      <div class="footer-note">
+        <p>© 2026 ДоскоМетр. Расчёт носит справочный характер.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         Привязка к элементам формы и результата
+         ============================================================ */
+      const $ = (selector, scope) => (scope || document).querySelector(selector);
+
+      const form = $('#calcForm');
+      const resetBtn = $('#resetBtn');
+      const srAnnouncer = $('#srAnnouncer');
+      const type = Array.from(document.querySelectorAll('input[name="boardType"]'));
+      const presetButtons = Array.from(document.querySelectorAll('.preset'));
+
+      /* Ключи совпадают с id полей и с ключами конфигурации FIELDS */
+      const fields = {
+        length: $('#length'),
+        width: $('#width'),
+        thickness: $('#thickness'),
+        quantity: $('#quantity')
+      };
+
+      const els = {
+        panel: $('#resultPanel'),
+        summary: $('#resultSummary'),
+        notice: $('#resultNotice'),
+        noticeIcon: $('#resultNoticeIcon'),
+        noticeText: $('#resultNoticeText'),
+        tilePerCube: $('#tilePerCube'),
+        tilePerCubeNote: $('#tilePerCubeNote'),
+        tileTotal: $('#tileTotal'),
+        tileTotalNote: $('#tileTotalNote'),
+        /* Значения ведомости:
+           valOne — объём одной доски, valBatch — объём партии,
+           valPerCube — досок в 1 м³, valReserve — запас, valTotal — итог */
+        valOne: $('#valOne'),
+        valBatch: $('#valBatch'),
+        valPerCube: $('#valPerCube'),
+        valReserve: $('#valReserve'),
+        valTotal: $('#valTotal'),
+        noteBatch: $('#noteBatch'),
+        notePerCube: $('#notePerCube'),
+        noteReserve: $('#noteReserve'),
+        noteTotal: $('#noteTotal')
+      };
+
+      /* Не запускаем скрипт, если разметка неполная: без обязательных
+         элементов расчёт невозможен, а падать с исключением незачем */
+      const missing = [];
+      if (!form) missing.push('#calcForm');
+      if (!resetBtn) missing.push('#resetBtn');
+      if (!srAnnouncer) missing.push('#srAnnouncer');
+      if (!type.length) missing.push('input[name="boardType"]');
+      Object.keys(fields).forEach(function (name) {
+        if (!fields[name]) missing.push('#' + name);
+      });
+      Object.keys(els).forEach(function (name) {
+        if (!els[name]) missing.push('els.' + name);
+      });
+      if (missing.length) {
+        console.error('Калькулятор досок: не найдены обязательные элементы — ' + missing.join(', '));
+        return;
+      }
+
+      /* ============================================================
+         Конфигурация типов досок и правил проверки полей
+         ============================================================ */
+      const BOARD_TYPES = {
+        edged: { label: 'Обрезная', reserve: 0 },
+        unedged: { label: 'Необрезная', reserve: 0.15 }
+      };
+
+      const FIELDS = {
+        length: {
+          min: 100, max: 12000, integer: false,
+          empty: 'Укажите длину доски.',
+          invalid: 'Введите длину числом, например 6000.',
+          negative: 'Длина не может быть отрицательной.',
+          zero: 'Длина должна быть больше нуля.',
+          range: 'Длина должна быть от 100 до 12 000 мм.'
+        },
+        width: {
+          min: 10, max: 2000, integer: false,
+          empty: 'Укажите ширину доски.',
+          invalid: 'Введите ширину числом, например 150.',
+          negative: 'Ширина не может быть отрицательной.',
+          zero: 'Ширина должна быть больше нуля.',
+          range: 'Ширина должна быть от 10 до 2 000 мм.'
+        },
+        thickness: {
+          min: 5, max: 1000, integer: false,
+          empty: 'Укажите толщину доски.',
+          invalid: 'Введите толщину числом, например 25.',
+          negative: 'Толщина не может быть отрицательной.',
+          zero: 'Толщина должна быть больше нуля.',
+          range: 'Толщина должна быть от 5 до 1 000 мм.'
+        },
+        quantity: {
+          min: 1, max: 100000, integer: true,
+          empty: 'Укажите количество досок.',
+          invalid: 'Введите количество числом, например 100.',
+          negative: 'Количество не может быть отрицательным.',
+          zero: 'Количество должно быть больше нуля.',
+          integerMsg: 'Количество должно быть целым числом, например 100.',
+          range: 'Количество должно быть от 1 до 100 000 шт.'
+        }
+      };
+
+      /* ============================================================
+         Разбор и форматирование чисел
+         ============================================================ */
+      function parseNumeric(rawValue) {
+        const raw = String(rawValue == null ? '' : rawValue).trim();
+        const normalized = raw.replace(/[\s\u00A0\u202F]/g, '').replace(',', '.');
+
+        if (normalized === '') return { empty: true, valid: false };
+        if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return { empty: false, valid: false };
+
+        const value = Number(normalized);
+        if (!Number.isFinite(value)) return { empty: false, valid: false };
+
+        return { empty: false, valid: true, value: value };
+      }
+
+      /* Число из поля: запятая и точка, пробелы-разделители тысяч; null — если не число */
+      function num(element) {
+        if (!element) return null;
+        const parsed = parseNumeric(element.value);
+        return parsed.valid ? parsed.value : null;
+      }
+
+      function formatNumber(value, options) {
+        if (!Number.isFinite(value)) return '—';
+        try {
+          return value.toLocaleString('ru-RU', options);
+        } catch (error) {
+          console.error('Ошибка форматирования числа:', error);
+          return '—';
+        }
+      }
+
+      function fmt(value, digits) {
+        return formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      }
+
+      function fmtInt(value) {
+        return formatNumber(value, { maximumFractionDigits: 0 });
+      }
+
+      function fmtDim(value) {
+        return formatNumber(value, { maximumFractionDigits: 3 });
+      }
+
+      /* Для обычных объёмов — 4 знака после запятой, как в исходном скрипте.
+         Для очень малых ненулевых объёмов точность повышается, чтобы не получился 0,0000. */
+      function fmtVolNumber(value) {
+        if (!Number.isFinite(value)) return '—';
+        const abs = Math.abs(value);
+        if (abs > 0 && abs < 0.001) {
+          return formatNumber(value, {
+            maximumFractionDigits: Math.min(10, Math.ceil(-Math.log10(abs)) + 3)
+          });
+        }
+        return fmt(value, 4);
+      }
+
+      function fmtVol(value) {
+        return Number.isFinite(value) ? fmtVolNumber(value) + ' м³' : '—';
+      }
+
+      /* ============================================================
+         Проверка полей
+         ============================================================ */
+      function parseField(name) {
+        const cfg = FIELDS[name];
+        const input = fields[name];
+        if (!cfg || !input) {
+          return { valid: false, message: 'Поле не найдено.', value: NaN };
+        }
+
+        const parsed = parseNumeric(input.value);
+
+        if (parsed.empty) return { valid: false, message: cfg.empty, value: NaN };
+        if (!parsed.valid) return { valid: false, message: cfg.invalid, value: NaN };
+
+        const value = parsed.value;
+        if (value < 0) return { valid: false, message: cfg.negative, value: NaN };
+        if (value === 0) return { valid: false, message: cfg.zero, value: NaN };
+        if (cfg.integer && value !== Math.floor(value)) return { valid: false, message: cfg.integerMsg, value: NaN };
+        if (value < cfg.min || value > cfg.max) return { valid: false, message: cfg.range, value: NaN };
+
+        return { valid: true, message: '', value: value };
+      }
+
+      function setFieldError(input, message) {
+        if (!input) return;
+
+        const field = input.closest('.field');
+        const errorEl = input.id ? document.querySelector('#' + input.id + '-error') : null;
+        if (!field || !errorEl) return;
+
+        if (message) {
+          field.classList.add('is-invalid');
+          input.setAttribute('aria-invalid', 'true');
+          errorEl.textContent = message;
+          errorEl.hidden = false;
+        } else {
+          field.classList.remove('is-invalid');
+          input.removeAttribute('aria-invalid');
+          errorEl.textContent = '';
+          errorEl.hidden = true;
+        }
+      }
+
+      function validateField(name) {
+        const result = parseField(name);
+        setFieldError(fields[name], result.message);
+        return result;
+      }
+
+      function clearAllFieldErrors() {
+        Object.keys(FIELDS).forEach(function (name) {
+          setFieldError(fields[name], '');
+        });
+      }
+
+      function getSelectedTypeKey() {
+        const checked = form.querySelector('input[name="boardType"]:checked');
+        return checked && BOARD_TYPES[checked.value] ? checked.value : 'edged';
+      }
+
+      function validateAllFields() {
+        const values = {};
+        const errors = [];
+
+        Object.keys(FIELDS).forEach(function (name) {
+          const result = validateField(name);
+          if (result.valid) values[name] = result.value;
+          else errors.push(name);
+        });
+
+        return {
+          valid: errors.length === 0,
+          values: values,
+          errors: errors,
+          typeKey: getSelectedTypeKey()
+        };
+      }
+
+      /* ============================================================
+         Состояния панели результата
+         ============================================================ */
+      function setNote(element, text) {
+        if (!element) return;
+        element.textContent = text || '';
+        element.hidden = !text;
+      }
+
+      function setEmptyPanel(isError, message) {
+        if (!els.panel || !els.summary || !els.notice || !els.noticeIcon || !els.noticeText) return;
+
+        els.panel.classList.add('is-empty');
+        els.summary.textContent = isError ? 'Проверьте данные формы' : 'Ожидаем данные для расчёта';
+        els.summary.classList.add('is-muted');
+
+        els.notice.hidden = false;
+        els.notice.classList.toggle('is-warning', isError);
+        els.noticeIcon.textContent = isError ? '!' : 'i';
+        els.noticeText.textContent = message;
+
+        [els.valOne, els.valBatch, els.valPerCube, els.valReserve, els.valTotal].forEach(function (el) {
+          if (el) el.textContent = '—';
+        });
+        [els.noteBatch, els.notePerCube, els.noteReserve, els.noteTotal, els.tilePerCubeNote, els.tileTotalNote].forEach(function (el) {
+          setNote(el, '');
+        });
+        [els.tilePerCube, els.tileTotal].forEach(function (el) {
+          if (!el) return;
+          el.textContent = '—';
+          el.classList.remove('is-compact');
+        });
+      }
+
+      /* Вызывается из calculate(), если данные не прошли проверку */
+      function show(message, check) {
+        setEmptyPanel(true, message);
+        if (srAnnouncer) srAnnouncer.textContent = 'Расчёт не выполнен. ' + message;
+
+        if (check && check.errors && check.errors.length) {
+          const firstInvalid = fields[check.errors[0]];
+          if (firstInvalid) firstInvalid.focus();
+        }
+      }
+
+      function showIdle() {
+        setEmptyPanel(false, 'Введите размеры доски и количество — результат появится здесь.');
+      }
+
+      /* ============================================================
+         Вывод результата (адаптированный render из исходного скрипта)
+         ============================================================ */
+      function render(out) {
+        if (!out) return;
+        clearAllFieldErrors();
+
+        /* Пять значений ведомости */
+        els.valOne.textContent = out.v1;
+        els.valBatch.textContent = out.vp;
+        els.valPerCube.textContent = out.nFloor + ' (' + out.nExact + ')';
+        els.valReserve.textContent = out.reserve;
+        els.valTotal.textContent = out.total;
+
+        /* Оформление страницы вокруг этих значений */
+        els.panel.classList.remove('is-empty');
+        els.notice.hidden = true;
+        els.notice.classList.remove('is-warning');
+        els.summary.classList.remove('is-muted');
+        els.summary.textContent = out.summary;
+
+        els.tilePerCube.innerHTML = out.whole + ' <span class="answer__unit">шт.</span>';
+        els.tilePerCube.classList.toggle('is-compact', out.whole.length > 8);
+        setNote(els.tilePerCubeNote, out.perCubeNote);
+
+        els.tileTotal.innerHTML = out.totalNumber + ' <span class="answer__unit">м³</span>';
+        els.tileTotal.classList.toggle('is-compact', out.totalNumber.length > 8);
+        setNote(els.tileTotalNote, 'чистыми ' + out.vp + ' + ' + out.reserve + ' запас (' + out.percent + '%)');
+
+        setNote(els.noteBatch, out.qty + ' шт. × ' + out.v1);
+        setNote(els.notePerCube, '');
+        setNote(els.noteReserve, out.percent + '% от объёма партии · ' + out.typeLabel.toLowerCase());
+        setNote(els.noteTotal, out.vp + ' + ' + out.reserve + ' запас (' + out.percent + '%)');
+
+        if (srAnnouncer) {
+          srAnnouncer.textContent = 'Расчёт готов. Итоговый объём с запасом — ' + out.totalNumber + ' куб. м. Досок в 1 куб. м — ' + out.whole + ' шт.';
+        }
+      }
+
+      /* ============================================================
+         Расчёт (логика исходного скрипта)
+         ============================================================ */
+      function calculate() {
+        try {
+          const check = validateAllFields();
+
+          if (!check.valid) {
+            show('Введите корректные положительные значения. Количество — целое число.', check);
+            return;
+          }
+
+          const L = check.values.length;
+          const W = check.values.width;
+          const T = check.values.thickness;
+          const K = check.values.quantity;
+          const typeKey = check.typeKey;
+          const typeInfo = BOARD_TYPES[typeKey] || BOARD_TYPES.edged;
+          const reservePct = typeInfo.reserve;
+          const percent = Math.round(reservePct * 100);
+
+          const v1 = L * W * T / 1e9;
+          if (!Number.isFinite(v1) || v1 <= 0) {
+            show('Не удалось вычислить объём доски. Проверьте размеры.', check);
+            return;
+          }
+
+          const nExact = 1 / v1;
+          const nFloor = Math.floor(nExact + 1e-9);
+          const vp = v1 * K;
+          const reserve = vp * reservePct;
+          const total = vp + reserve;
+
+          if (![nExact, nFloor, vp, reserve, total].every(Number.isFinite)) {
+            show('Не удалось выполнить расчёт: проверьте введённые значения.', check);
+            return;
+          }
+
+          const nFloorText = fmtInt(nFloor) + ' шт.';
+          const nExactText = fmt(nExact, 2);
+          const exactWhole = Math.abs(nExact - Math.round(nExact)) < 1e-9;
+
+          render({
+            v1: fmtVol(v1),
+            vp: fmtVol(vp),
+            nFloor: nFloorText,
+            nExact: nExactText,
+            reserve: fmtVol(reserve),
+            total: fmtVol(total),
+
+            summary: typeInfo.label + ' · ' + fmtDim(T) + ' × ' + fmtDim(W) + ' × ' + fmtDim(L) + ' мм · ' + fmtInt(K) + ' шт.',
+            whole: fmtInt(nFloor),
+            perCubeNote: exactWhole ? 'ровно, без остатка' : '≈ ' + nExactText + ' шт. расчётно',
+            totalNumber: fmtVolNumber(total),
+            qty: fmtInt(K),
+            typeLabel: typeInfo.label,
+            percent: percent
+          });
+        } catch (error) {
+          console.error('Ошибка расчёта объёма досок:', error);
+          show('Не удалось выполнить расчёт. Проверьте введённые значения.');
+        }
+      }
+
+      /* ============================================================
+         Пресеты и переключатель типа доски
+         ============================================================ */
+      function updatePresetState() {
+        const l = num(fields.length);
+        const w = num(fields.width);
+        const t = num(fields.thickness);
+
+        presetButtons.forEach(function (btn) {
+          const presetLength = Number(btn.dataset.length);
+          const presetWidth = Number(btn.dataset.width);
+          const presetThickness = Number(btn.dataset.thickness);
+
+          const match = l !== null && w !== null && t !== null &&
+            Number.isFinite(presetLength) && Number.isFinite(presetWidth) && Number.isFinite(presetThickness) &&
+            l === presetLength && w === presetWidth && t === presetThickness;
+
+          btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+        });
+      }
+
+      function syncTypeCards() {
+        type.forEach(function (radio) {
+          const card = radio.closest('.type-card');
+          if (card) card.classList.toggle('is-checked', radio.checked);
+        });
+      }
+
+      /* ============================================================
+         Обработчики
+         ============================================================ */
+      /* Единственная точка запуска расчёта: отправка формы кнопкой «Рассчитать объём» или Enter в поле */
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        calculate();
+      });
+
+      /* Ввод в поля только подсвечивает подходящий пресет — без пересчёта */
+      form.addEventListener('input', function (event) {
+        const target = event.target;
+        if (target && (target.name === 'length' || target.name === 'width' || target.name === 'thickness')) {
+          updatePresetState();
+        }
+      });
+
+      /* Тип доски меняет только оформление карточек; расчёт — по кнопке */
+      type.forEach(function (radio) {
+        radio.addEventListener('change', syncTypeCards);
+      });
+
+      /* Пресет подставляет только размеры; количество и расчёт — за пользователем */
+      presetButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          fields.length.value = btn.dataset.length;
+          fields.width.value = btn.dataset.width;
+          fields.thickness.value = btn.dataset.thickness;
+          updatePresetState();
+          if (srAnnouncer) {
+            srAnnouncer.textContent = 'Размеры подставлены в поля формы. Нажмите «Рассчитать объём», чтобы увидеть результат.';
+          }
+        });
+      });
+
+      resetBtn.addEventListener('click', function () {
+        Object.keys(FIELDS).forEach(function (name) {
+          fields[name].value = '';
+          setFieldError(fields[name], '');
+        });
+
+        type.forEach(function (radio) {
+          radio.checked = radio.value === 'edged';
+        });
+
+        syncTypeCards();
+        updatePresetState();
+        showIdle();
+        if (srAnnouncer) srAnnouncer.textContent = 'Поля очищены. Введите размеры доски и количество.';
+        fields.length.focus();
+      });
+
+      /* ============================================================
+         Запуск: поля пустые, результат появляется только по кнопке
+         ============================================================ */
+      Object.keys(FIELDS).forEach(function (name) {
+        fields[name].value = '';
+        setFieldError(fields[name], '');
+      });
+
+      type.forEach(function (radio) {
+        radio.checked = radio.value === 'edged';
+      });
+
+      syncTypeCards();
+      updatePresetState();
+      showIdle();
+    })();
+  </script>
+</body>
+</html>
